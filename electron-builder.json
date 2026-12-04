@@ -1,0 +1,35 @@
+{
+  "appId": "kg.edu.pythonide",
+  "productName": "Python EDU IDE",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "src/data/tasks.json"
+  ],
+  "extraResources": [
+    {
+      "from": "runtime/python",
+      "to": "runtime/python",
+      "filter": ["**/*"]
+    }
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "Python_EDU_IDE_Setup_${version}.${ext}"
+  },
+  "nsis": {
+    "oneClick": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "perMachine": false,
+    "runAfterFinish": true
+  }
+}

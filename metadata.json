@@ -1,0 +1,6 @@
+{
+  "name": "Python EDU IDE",
+  "description": "Окуучулар жана мугалимдер үчүн кыргыз тилиндеги Python программалоо чөйрөсү (IDE)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

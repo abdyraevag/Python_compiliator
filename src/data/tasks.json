@@ -1,0 +1,578 @@
+[
+  {
+    "id": "intro-001",
+    "topic": "Киришүү",
+    "title": "Салам, дүйнө!",
+    "level": "easy",
+    "description": "Экранга «Салам, Python!» деген текстти чыгар.",
+    "starterCode": "# Биринчи программаңызды жазыңыз\nprint(\"Салам, Python!\")\n",
+    "examples": [{ "input": "", "output": "Салам, Python!" }],
+    "hints": ["print() функциясын колдонуңуз."],
+    "tests": [{ "input": "", "expected": "Салам, Python!" }]
+  },
+  {
+    "id": "intro-002",
+    "topic": "Киришүү",
+    "title": "Эки сап текст",
+    "level": "medium",
+    "description": "Биринчи сапка «Кыргызстан», экинчи сапка «Бишкек» сөздөрүн чыгар.",
+    "starterCode": "print(\"Кыргызстан\")\n# Экинчи сапты кошуңуз\n",
+    "examples": [{ "input": "", "output": "Кыргызстан\nБишкек" }],
+    "hints": ["Эки жолу print() чакырсаңыз же \\n белгисин колдонсоңуз болот."],
+    "tests": [{ "input": "", "expected": "Кыргызстан\nБишкек" }]
+  },
+  {
+    "id": "intro-003",
+    "topic": "Киришүү",
+    "title": "Жылдызчалардан үч бурчтук",
+    "level": "hard",
+    "description": "Экранга 3 саптан турган жылдызча үч бурчтугун чыгар: *, **, ***.",
+    "starterCode": "# Үч сап жылдызча чыгарыңыз\n",
+    "examples": [{ "input": "", "output": "*\n**\n***" }],
+    "hints": ["Ар бир сапты print() менен же \"*\" * i аркылуу чыгарса болот."],
+    "tests": [{ "input": "", "expected": "*\n**\n***" }]
+  },
+  {
+    "id": "vars-001",
+    "topic": "Өзгөрмөлөр",
+    "title": "Өзгөрмөнүн маанисин чыгаруу",
+    "level": "easy",
+    "description": "x = 15 жана y = 25 өзгөрмөлөрүн түзүп, алардын суммасын чыгар.",
+    "starterCode": "x = 15\ny = 25\n# Суммасын чыгарыңыз\n",
+    "examples": [{ "input": "", "output": "40" }],
+    "hints": ["print(x + y) колдонуңуз."],
+    "tests": [{ "input": "", "expected": "40" }]
+  },
+  {
+    "id": "vars-002",
+    "topic": "Өзгөрмөлөр",
+    "title": "Өзгөрмөлөрдүн маанисин алмаштыруу",
+    "level": "medium",
+    "description": "a = 10 жана b = 20 берилген. Алардын маанилерин ордунан алмаштырып, бир сапка боштук аркылуу чыгар.",
+    "starterCode": "a = 10\nb = 20\n# a менен b ны алмаштырыңыз\nprint(a, b)\n",
+    "examples": [{ "input": "", "output": "20 10" }],
+    "hints": ["Python'до a, b = b, a деп жазса болот."],
+    "tests": [{ "input": "", "expected": "20 10" }]
+  },
+  {
+    "id": "vars-003",
+    "topic": "Өзгөрмөлөр",
+    "title": "Маалымат түрлөрүн айлантуу",
+    "level": "hard",
+    "description": "Сап түрүндө эки бүтүн сан киргизилет. Аларды int түрүнө өткөрүп, көбөйтүндүсүн чыгар.",
+    "starterCode": "a = int(input())\nb = int(input())\n# Көбөйтүндүсүн чыгарыңыз\n",
+    "examples": [{ "input": "4\n5", "output": "20" }],
+    "hints": ["int(input()) сапты бүтүн санга айлантат."],
+    "tests": [
+      { "input": "4\n5", "expected": "20" },
+      { "input": "7\n3", "expected": "21" },
+      { "input": "0\n9", "expected": "0" }
+    ]
+  },
+  {
+    "id": "arith-001",
+    "topic": "Арифметика",
+    "title": "Эки сандын суммасы",
+    "level": "easy",
+    "description": "Эки бүтүн сан киргизилет. Алардын суммасын экранга чыгар.",
+    "starterCode": "a = int(input())\nb = int(input())\nprint(a + b)\n",
+    "examples": [{ "input": "3\n7", "output": "10" }],
+    "hints": ["+ оператору сандарды кошот."],
+    "tests": [
+      { "input": "3\n7", "expected": "10" },
+      { "input": "-5\n12", "expected": "7" }
+    ]
+  },
+  {
+    "id": "arith-002",
+    "topic": "Арифметика",
+    "title": "Бүтүн бөлүү жана калдык",
+    "level": "medium",
+    "description": "N алманы K окуучуга тең бөлүп бер. Ар бирине канча алма тиет жана канчасы калат? Эки сап менен чыгар.",
+    "starterCode": "n = int(input())\nk = int(input())\n# Бүтүн бөлүү (//) жана калдык (%) колдонуңуз\n",
+    "examples": [{ "input": "14\n3", "output": "4\n2" }],
+    "hints": ["n // k бүтүн бөлүктү, n % k калдыкты берет."],
+    "tests": [
+      { "input": "14\n3", "expected": "4\n2" },
+      { "input": "20\n5", "expected": "4\n0" }
+    ]
+  },
+  {
+    "id": "arith-003",
+    "topic": "Арифметика",
+    "title": "Үч орундуу сандын цифраларынын суммасы",
+    "level": "hard",
+    "description": "Үч орундуу оң бүтүн сан киргизилет. Анын цифраларынын суммасын тап.",
+    "starterCode": "n = int(input())\n# Цифраларын бөлүп алып кошуңуз\n",
+    "examples": [{ "input": "345", "output": "12" }],
+    "hints": ["n // 100, (n // 10) % 10 жана n % 10 аркылуу цифраларды алыңыз."],
+    "tests": [
+      { "input": "345", "expected": "12" },
+      { "input": "109", "expected": "10" },
+      { "input": "999", "expected": "27" }
+    ]
+  },
+  {
+    "id": "io-001",
+    "topic": "Input/Output",
+    "title": "Ысым боюнча саламдашуу",
+    "level": "easy",
+    "description": "Колдонуучунун атын киргизип, «Салам, <аты>!» түрүндө чыгар.",
+    "starterCode": "name = input()\nprint(f\"Салам, {name}!\")\n",
+    "examples": [{ "input": "Айгерим", "output": "Салам, Айгерим!" }],
+    "hints": ["f-string колдонсоңуз оңой: f\"Салам, {name}!\""],
+    "tests": [
+      { "input": "Айгерим", "expected": "Салам, Айгерим!" },
+      { "input": "Бектур", "expected": "Салам, Бектур!" }
+    ]
+  },
+  {
+    "id": "io-002",
+    "topic": "Input/Output",
+    "title": "Тик бурчтуктун аянты жана периметри",
+    "level": "medium",
+    "description": "Эки сапта тик бурчтуктун узуну жана туурасы берилет. Аянтын жана периметрин эки сапка чыгар.",
+    "starterCode": "a = int(input())\nb = int(input())\n# Аянт = a * b, Периметр = 2 * (a + b)\n",
+    "examples": [{ "input": "5\n3", "output": "15\n16" }],
+    "hints": ["Аянтты биринчи, периметрди экинчи сапка чыгарыңыз."],
+    "tests": [
+      { "input": "5\n3", "expected": "15\n16" },
+      { "input": "10\n4", "expected": "40\n28" }
+    ]
+  },
+  {
+    "id": "io-003",
+    "topic": "Input/Output",
+    "title": "Убакытты саат:мүнөткө айлантуу",
+    "level": "hard",
+    "description": "Күндүн башынан бери өткөн M мүнөт киргизилет. Саатты жана мүнөттү «HH:MM» форматында чыгар (мисалы, 02:05).",
+    "starterCode": "m = int(input())\n# h = (m // 60) % 24, mm = m % 60\n",
+    "examples": [{ "input": "125", "output": "02:05" }],
+    "hints": ["f\"{h:02d}:{mm:02d}\" форматын колдонуңуз."],
+    "tests": [
+      { "input": "125", "expected": "02:05" },
+      { "input": "1500", "expected": "01:00" },
+      { "input": "59", "expected": "00:59" }
+    ]
+  },
+  {
+    "id": "cond-001",
+    "topic": "Шарттар",
+    "title": "Жуп же так сан",
+    "level": "easy",
+    "description": "Бүтүн сан киргизилет. Эгер жуп болсо «Жуп», болбосо «Так» деп чыгар.",
+    "starterCode": "n = int(input())\nif n % 2 == 0:\n    print(\"Жуп\")\nelse:\n    print(\"Так\")\n",
+    "examples": [{ "input": "8", "output": "Жуп" }],
+    "hints": ["Сан 2ге калдыксыз бөлүнсө (n % 2 == 0), ал жуп."],
+    "tests": [
+      { "input": "8", "expected": "Жуп" },
+      { "input": "7", "expected": "Так" },
+      { "input": "0", "expected": "Жуп" }
+    ]
+  },
+  {
+    "id": "cond-002",
+    "topic": "Шарттар",
+    "title": "Үч сандын эң чоңу",
+    "level": "medium",
+    "description": "Үч сапта үч бүтүн сан киргизилет. Алардын эң чоңун экранга чыгар.",
+    "starterCode": "a = int(input())\nb = int(input())\nc = int(input())\n# if/elif/else аркылуу эң чоңун табыңыз\n",
+    "examples": [{ "input": "12\n45\n27", "output": "45" }],
+    "hints": ["Эң чоң маанини m = a деп алып, b жана c менен салыштырып көрүңүз."],
+    "tests": [
+      { "input": "12\n45\n27", "expected": "45" },
+      { "input": "-5\n-1\n-10", "expected": "-1" },
+      { "input": "9\n9\n4", "expected": "9" }
+    ]
+  },
+  {
+    "id": "cond-003",
+    "topic": "Шарттар",
+    "title": "Толук (високосный) жыл",
+    "level": "hard",
+    "description": "Жылдын номери киргизилет. Толук жыл болсо «Ооба», болбосо «Жок» деп чыгар. (4кө бөлүнүп 100гө бөлүнбөсө же 400гө бөлүнсө — толук жыл).",
+    "starterCode": "y = int(input())\n# Шартты текшериңиз\n",
+    "examples": [{ "input": "2024", "output": "Ооба" }],
+    "hints": ["(y % 4 == 0 and y % 100 != 0) or (y % 400 == 0)"],
+    "tests": [
+      { "input": "2024", "expected": "Ооба" },
+      { "input": "1900", "expected": "Жок" },
+      { "input": "2000", "expected": "Ооба" },
+      { "input": "2023", "expected": "Жок" }
+    ]
+  },
+  {
+    "id": "loops-001",
+    "topic": "Циклдер",
+    "title": "1ден Nге чейинки сандардын суммасы",
+    "level": "easy",
+    "description": "N оң бүтүн санын киргизип, 1ден Nге чейинки сандардын суммасын чыгар.",
+    "starterCode": "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n",
+    "examples": [{ "input": "5", "output": "15" }],
+    "hints": ["range(1, n + 1) 1ден nге чейинки сандарды берет."],
+    "tests": [
+      { "input": "5", "expected": "15" },
+      { "input": "1", "expected": "1" },
+      { "input": "10", "expected": "55" }
+    ]
+  },
+  {
+    "id": "loops-002",
+    "topic": "Циклдер",
+    "title": "N санынын факториалы",
+    "level": "medium",
+    "description": "N саны киргизилет (N >= 0). N! (факториал) маанисин эсептеп чыгар.",
+    "starterCode": "n = int(input())\n# 0! = 1 экенин унутпаңыз\n",
+    "examples": [{ "input": "5", "output": "120" }],
+    "hints": ["res = 1 деп баштап, 1ден nге чейин көбөйтүңүз."],
+    "tests": [
+      { "input": "5", "expected": "120" },
+      { "input": "0", "expected": "1" },
+      { "input": "6", "expected": "720" }
+    ]
+  },
+  {
+    "id": "loops-003",
+    "topic": "Циклдер",
+    "title": "Жөнөкөй санды текшерүү",
+    "level": "hard",
+    "description": "N > 1 бүтүн саны киргизилет. Ал жөнөкөй сан болсо «Жөнөкөй», курама болсо «Курама» деп чыгар.",
+    "starterCode": "n = int(input())\n# 2ден баштап бөлүүчүлөрүн текшериңиз\n",
+    "examples": [{ "input": "17", "output": "Жөнөкөй" }],
+    "hints": ["2ден int(n ** 0.5) + 1ге чейин бөлүнүүсүн текшериңиз."],
+    "tests": [
+      { "input": "17", "expected": "Жөнөкөй" },
+      { "input": "15", "expected": "Курама" },
+      { "input": "2", "expected": "Жөнөкөй" }
+    ]
+  },
+  {
+    "id": "str-001",
+    "topic": "Саптар",
+    "title": "Саптын узундугу жана баш тамгалар",
+    "level": "easy",
+    "description": "Сап киргизилет. Анын узундугун жана бардык тамгалары чоңойтулган түрүн эки сапка чыгар.",
+    "starterCode": "s = input()\nprint(len(s))\nprint(s.upper())\n",
+    "examples": [{ "input": "салам", "output": "5\nСАЛАМ" }],
+    "hints": ["len(s) узундугун, s.upper() баш тамгага айлантууну аткарат."],
+    "tests": [
+      { "input": "салам", "expected": "5\nСАЛАМ" },
+      { "input": "Python", "expected": "6\nPYTHON" }
+    ]
+  },
+  {
+    "id": "str-002",
+    "topic": "Саптар",
+    "title": "Үндүү тамгаларды саноо",
+    "level": "medium",
+    "description": "Кыргызча кичине же чоң тамгалардан турган сап киргизилет. Ичиндеги үндүү тамгалардын (а, е, ё, и, о, ө, у, ү, ы, э) санын тап.",
+    "starterCode": "s = input().lower()\nvowels = \"аеёиоөуүыэ\"\n# Цикл менен эсептеңиз\n",
+    "examples": [{ "input": "Кыргызстан", "output": "3" }],
+    "hints": ["Ар бир тамга үчүн if ch in vowels: count += 1"],
+    "tests": [
+      { "input": "Кыргызстан", "expected": "3" },
+      { "input": "Өрүк", "expected": "2" },
+      { "input": "Мектеп", "expected": "2" }
+    ]
+  },
+  {
+    "id": "str-003",
+    "topic": "Саптар",
+    "title": "Палиндром текшерүү",
+    "level": "hard",
+    "description": "Сөз киргизилет (боштуксуз). Оңдон да, солдон да бирдей окулса «Ооба», болбосо «Жок» деп чыгар (регистрди эске алба).",
+    "starterCode": "s = input().lower()\n# s == s[::-1]\n",
+    "examples": [{ "input": "Казак", "output": "Ооба" }],
+    "hints": ["s[::-1] сапты тескерисинен окуйт."],
+    "tests": [
+      { "input": "Казак", "expected": "Ооба" },
+      { "input": "Ала", "expected": "Ооба" },
+      { "input": "Китап", "expected": "Жок" }
+    ]
+  },
+  {
+    "id": "list-001",
+    "topic": "Тизмелер",
+    "title": "Тизмедеги сандардын суммасы",
+    "level": "easy",
+    "description": "Бир сапта боштук аркылуу бүтүн сандар берилет. Алардын суммасын чыгар.",
+    "starterCode": "nums = list(map(int, input().split()))\nprint(sum(nums))\n",
+    "examples": [{ "input": "1 4 7 2", "output": "14" }],
+    "hints": ["sum(nums) тизмедеги сандарды кошот."],
+    "tests": [
+      { "input": "1 4 7 2", "expected": "14" },
+      { "input": "10 -3 5", "expected": "12" }
+    ]
+  },
+  {
+    "id": "list-002",
+    "topic": "Тизмелер",
+    "title": "Жуп сандарды гана бөлүү",
+    "level": "medium",
+    "description": "Боштук аркылуу сандар берилет. Ичинен жуп сандарды гана баштапкы тартипте боштук аркылуу чыгар.",
+    "starterCode": "nums = list(map(int, input().split()))\n# Жуп сандарды тандаңыз\n",
+    "examples": [{ "input": "1 2 3 4 5 6", "output": "2 4 6" }],
+    "hints": ["evens = [x for x in nums if x % 2 == 0], print(*evens)"],
+    "tests": [
+      { "input": "1 2 3 4 5 6", "expected": "2 4 6" },
+      { "input": "10 15 20 25", "expected": "10 20" }
+    ]
+  },
+  {
+    "id": "list-003",
+    "topic": "Тизмелер",
+    "title": "Экинчи эң чоң сан",
+    "level": "hard",
+    "description": "Боштук аркылуу кеминде эки түрдүү сан берилет. Экинчи эң чоң уникалдуу санды тап.",
+    "starterCode": "nums = list(map(int, input().split()))\n# Уникалдуу сандарды иреттеп алыңыз\n",
+    "examples": [{ "input": "5 9 3 9 7", "output": "7" }],
+    "hints": ["sorted(set(nums))[-2] экинчи эң чоң уникалдуу санды берет."],
+    "tests": [
+      { "input": "5 9 3 9 7", "expected": "7" },
+      { "input": "10 20 30", "expected": "20" },
+      { "input": "4 4 1", "expected": "1" }
+    ]
+  },
+  {
+    "id": "dict-001",
+    "topic": "Сөздүктөр",
+    "title": "Окуучунун баасы",
+    "level": "easy",
+    "description": "Берилген сөздүктөн киргизилген аттын баасын чыгар. Эгер аты жок болсо «Табылган жок» деп чыгар.",
+    "starterCode": "grades = {\"Асан\": 5, \"Үсөн\": 4, \"Айдана\": 5}\nname = input()\nprint(grades.get(name, \"Табылган жок\"))\n",
+    "examples": [{ "input": "Асан", "output": "5" }],
+    "hints": ["dict.get(key, default) ачкыч жок болсо default кайтарат."],
+    "tests": [
+      { "input": "Асан", "expected": "5" },
+      { "input": "Бермет", "expected": "Табылган жок" }
+    ]
+  },
+  {
+    "id": "dict-002",
+    "topic": "Сөздүктөр",
+    "title": "Тамгалардын жыштыгы",
+    "level": "medium",
+    "description": "Сөз киргизилет. Ар бир уникалдуу тамга канча жолу кездешкенин алфавит тартибинде «тамга:саны» түрүндө чыгар.",
+    "starterCode": "word = input()\ncounts = {}\n# Санап чыгып, sorted(counts) боюнча басып чыгарыңыз\n",
+    "examples": [{ "input": "аба", "output": "а:2\nб:1" }],
+    "hints": ["counts[ch] = counts.get(ch, 0) + 1"],
+    "tests": [
+      { "input": "аба", "expected": "а:2\nб:1" },
+      { "input": "салам", "expected": "а:2\nл:1\nм:1\nс:1" }
+    ]
+  },
+  {
+    "id": "dict-003",
+    "topic": "Сөздүктөр",
+    "title": "Сөздөрдү топтоо жана эң көбүн табуу",
+    "level": "hard",
+    "description": "Бир сапта боштук аркылуу сөздөр берилет. Эң көп кездешкен сөздү чыгар (тең болсо биринчи кездешкенин).",
+    "starterCode": "words = input().split()\n# Сөздүк аркылуу санап, эң көп кездешкенин табыңыз\n",
+    "examples": [{ "input": "алма алмурут алма банан", "output": "алма" }],
+    "hints": ["max(freq, key=freq.get) колдонсо болот."],
+    "tests": [
+      { "input": "алма алмурут алма банан", "expected": "алма" },
+      { "input": "күн түн түн күн түн", "expected": "түн" }
+    ]
+  },
+  {
+    "id": "func-001",
+    "topic": "Функциялар",
+    "title": "Квадрат эсептөө функциясы",
+    "level": "easy",
+    "description": "square(n) функциясын жазып, киргизилген сандын квадратын кайтар жана чыгар.",
+    "starterCode": "def square(n):\n    return n * n\n\nx = int(input())\nprint(square(x))\n",
+    "examples": [{ "input": "6", "output": "36" }],
+    "hints": ["def square(n): return n * n"],
+    "tests": [
+      { "input": "6", "expected": "36" },
+      { "input": "-4", "expected": "16" }
+    ]
+  },
+  {
+    "id": "func-002",
+    "topic": "Функциялар",
+    "title": "Фибоначчинин N-мүчөсү",
+    "level": "medium",
+    "description": "fib(n) функциясын түз (fib(1)=1, fib(2)=1, fib(3)=2, ...). N киргизилгенде fib(N) маанисин чыгар.",
+    "starterCode": "def fib(n):\n    # Цикл же рекурсия колдонуңуз\n    pass\n\nn = int(input())\nprint(fib(n))\n",
+    "examples": [{ "input": "6", "output": "8" }],
+    "hints": ["a, b = 1, 1 деп баштап, цикл менен эсептесеңиз тез иштейт."],
+    "tests": [
+      { "input": "1", "expected": "1" },
+      { "input": "6", "expected": "8" },
+      { "input": "10", "expected": "55" }
+    ]
+  },
+  {
+    "id": "func-003",
+    "topic": "Функциялар",
+    "title": "Эң чоң жалпы бөлүүчү (ЭЧЖБ / НОД)",
+    "level": "hard",
+    "description": "gcd(a, b) функциясын Евклид алгоритми менен жазып, киргизилген эки сандын ЭЧЖБсын тап.",
+    "starterCode": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\nx = int(input())\ny = int(input())\nprint(gcd(x, y))\n",
+    "examples": [{ "input": "24\n36", "output": "12" }],
+    "hints": ["b нөлгө барабар болгончо a, b = b, a % b аткарылат."],
+    "tests": [
+      { "input": "24\n36", "expected": "12" },
+      { "input": "17\n5", "expected": "1" },
+      { "input": "48\n18", "expected": "6" }
+    ]
+  },
+  {
+    "id": "files-001",
+    "topic": "Файлдар",
+    "title": "Файлга жазуу жана окуу",
+    "level": "easy",
+    "description": "note.txt файлына киргизилген текстти жазып, кайра окуп экранга чыгар.",
+    "starterCode": "text = input()\nwith open(\"note.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(text)\n\nwith open(\"note.txt\", \"r\", encoding=\"utf-8\") as f:\n    print(f.read())\n",
+    "examples": [{ "input": "Салам файл!", "output": "Салам файл!" }],
+    "hints": ["with open(..., encoding=\"utf-8\") колдонуңуз."],
+    "tests": [
+      { "input": "Салам файл!", "expected": "Салам файл!" },
+      { "input": "Кыргызча текст", "expected": "Кыргызча текст" }
+    ]
+  },
+  {
+    "id": "files-002",
+    "topic": "Файлдар",
+    "title": "Файлдагы саптардын саны",
+    "level": "medium",
+    "description": "Киргизилген N сапты data.txt файлына жазып, андан соң файлдан окуп канча сап бар экенин чыгар.",
+    "starterCode": "n = int(input())\nwith open(\"data.txt\", \"w\", encoding=\"utf-8\") as f:\n    for _ in range(n):\n        f.write(input() + \"\\n\")\n\n# Файлды окуп саптардын санын чыгарыңыз\n",
+    "examples": [{ "input": "3\nбир\nэки\nүч", "output": "3" }],
+    "hints": ["len(f.readlines()) саптардын санын берет."],
+    "tests": [
+      { "input": "3\nбир\nэки\nүч", "expected": "3" },
+      { "input": "1\nтест", "expected": "1" }
+    ]
+  },
+  {
+    "id": "files-003",
+    "topic": "Файлдар",
+    "title": "Файлдагы сандардын суммасы",
+    "level": "hard",
+    "description": "Бир саптагы сандарды nums.txt файлына сактап, файлдан окуп суммасын эсепте.",
+    "starterCode": "line = input()\nwith open(\"nums.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(line)\n\n# Окуп, суммасын табыңыз\n",
+    "examples": [{ "input": "10 20 30", "output": "60" }],
+    "hints": ["f.read().split() аркылуу сандарды бөлүп алыңыз."],
+    "tests": [
+      { "input": "10 20 30", "expected": "60" },
+      { "input": "5 5 5 5", "expected": "20" }
+    ]
+  },
+  {
+    "id": "mod-001",
+    "topic": "Модулдар",
+    "title": "math модулу: квадрат тамыр",
+    "level": "easy",
+    "description": "math модулун импорттоп, киргизилген оң бүтүн сандын квадрат тамырынын бүтүн бөлүгүн (math.isqrt) чыгар.",
+    "starterCode": "import math\nn = int(input())\nprint(math.isqrt(n))\n",
+    "examples": [{ "input": "25", "output": "5" }],
+    "hints": ["math.isqrt(n) бүтүн тамырды кайтарат."],
+    "tests": [
+      { "input": "25", "expected": "5" },
+      { "input": "50", "expected": "7" }
+    ]
+  },
+  {
+    "id": "mod-002",
+    "topic": "Модулдар",
+    "title": "Айлананын узундугу жана аянты",
+    "level": "medium",
+    "description": "Радиус R киргизилет. math.pi колдонуп, айлананын узундугун 2 ондук белгиге чейин тегеректеп чыгар.",
+    "starterCode": "import math\nr = float(input())\n# L = 2 * math.pi * r\n",
+    "examples": [{ "input": "1", "output": "6.28" }],
+    "hints": ["print(f\"{2 * math.pi * r:.2f}\") колдонуңуз."],
+    "tests": [
+      { "input": "1", "expected": "6.28" },
+      { "input": "5", "expected": "31.42" }
+    ]
+  },
+  {
+    "id": "mod-003",
+    "topic": "Модулдар",
+    "title": "datetime: күн айырмасын эсептөө",
+    "level": "hard",
+    "description": "Эки дата YYYY-MM-DD форматында эки сапта киргизилет. Алардын ортосундагы күндөрдүн абсолюттук айырмасын чыгар.",
+    "starterCode": "from datetime import date\nd1 = date.fromisoformat(input())\nd2 = date.fromisoformat(input())\n# abs((d2 - d1).days)\n",
+    "examples": [{ "input": "2026-01-01\n2026-01-11", "output": "10" }],
+    "hints": ["date.fromisoformat() сапты датага айлантат."],
+    "tests": [
+      { "input": "2026-01-01\n2026-01-11", "expected": "10" },
+      { "input": "2026-03-10\n2026-03-01", "expected": "9" }
+    ]
+  },
+  {
+    "id": "turtle-001",
+    "topic": "Turtle",
+    "title": "Квадрат чийүү",
+    "level": "easy",
+    "description": "Turtle модулу менен жагы 100 пиксел болгон квадрат чий. (Эскертүү: Чыныгы Turtle терезеси Windows Desktop / CPython версиясында ачылат).",
+    "starterCode": "import turtle\n\nt = turtle.Turtle()\nt.speed(5)\nfor _ in range(4):\n    t.forward(100)\n    t.right(90)\nturtle.done()\n",
+    "examples": [{ "input": "", "output": "Графикалык терезеде квадрат чийилет" }],
+    "hints": ["90 градуска 4 жолу бурулуңуз."],
+    "tests": [],
+    "requiresDesktopGui": true
+  },
+  {
+    "id": "turtle-002",
+    "topic": "Turtle",
+    "title": "Түстүү жылдызча",
+    "level": "medium",
+    "description": "Көк түстөгү 5 учтуу жылдызча чийүүчү Turtle программасын жаз. (Desktop CPython талап кылат).",
+    "starterCode": "import turtle\n\nt = turtle.Turtle()\nt.color(\"blue\")\nt.pensize(3)\nfor _ in range(5):\n    t.forward(120)\n    t.right(144)\nturtle.done()\n",
+    "examples": [{ "input": "", "output": "Графикалык терезеде 5 учтуу жылдыз" }],
+    "hints": ["5 учтуу жылдыз үчүн бурулуу бурчу 144 градус."],
+    "tests": [],
+    "requiresDesktopGui": true
+  },
+  {
+    "id": "turtle-003",
+    "topic": "Turtle",
+    "title": "Спираль орнамент",
+    "level": "hard",
+    "description": "Ар бир кадам сайын узундугу өсүп турган спираль чий. (Desktop CPython талап кылат).",
+    "starterCode": "import turtle\n\nt = turtle.Turtle()\nt.speed(0)\nturtle.bgcolor(\"#0F172A\")\nt.color(\"#38BDF8\")\nfor i in range(60):\n    t.forward(i * 4)\n    t.right(91)\nturtle.done()\n",
+    "examples": [{ "input": "", "output": "Графикалык терезеде спираль" }],
+    "hints": ["91 градус бурч кооз буралган спираль берет."],
+    "tests": [],
+    "requiresDesktopGui": true
+  },
+  {
+    "id": "tk-001",
+    "topic": "Tkinter",
+    "title": "Биринчи терезе",
+    "level": "easy",
+    "description": "Tkinter аркылуу «Салам, Python!» аталышындагы терезе, текст жана «Жабуу» баскычын түз. (Desktop CPython / Tcl/Tk талап кылат).",
+    "starterCode": "import tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"Салам, Python!\")\nroot.geometry(\"360x200\")\ntk.Label(root, text=\"Менин биринчи терезем\").pack(pady=20)\ntk.Button(root, text=\"Жабуу\", command=root.destroy).pack()\nroot.mainloop()\n",
+    "examples": [{ "input": "", "output": "Tkinter терезеси ачылат" }],
+    "hints": ["root.mainloop() терезени иштетип турат."],
+    "tests": [],
+    "requiresDesktopGui": true
+  },
+  {
+    "id": "tk-002",
+    "topic": "Tkinter",
+    "title": "Эсептегич (Counter) терезеси",
+    "level": "medium",
+    "description": "Баскычты баскан сайын санды 1ге көбөйтүүчү Tkinter тиркемесин түз. (Desktop CPython талап кылат).",
+    "starterCode": "import tkinter as tk\n\ncount = 0\ndef increment():\n    global count\n    count += 1\n    label.config(text=f\"Санак: {count}\")\n\nroot = tk.Tk()\nroot.title(\"Эсептегич\")\nlabel = tk.Label(root, text=\"Санак: 0\", font=(\"Arial\", 16))\nlabel.pack(pady=15)\ntk.Button(root, text=\"+1 кошуу\", command=increment).pack()\nroot.mainloop()\n",
+    "examples": [{ "input": "", "output": "Баскыч аркылуу сан көбөйөт" }],
+    "hints": ["label.config(text=...) текстти жаңылайт."],
+    "tests": [],
+    "requiresDesktopGui": true
+  },
+  {
+    "id": "tk-003",
+    "topic": "Tkinter",
+    "title": "Жөнөкөй эки санды кошуучу калькулятор",
+    "level": "hard",
+    "description": "Эки Entry талаасы, «Кошуу» баскычы жана жыйынтык Label бар Tkinter терезесин түз. (Desktop CPython талап кылат).",
+    "starterCode": "import tkinter as tk\nfrom tkinter import messagebox\n\ndef add_numbers():\n    try:\n        res = float(e1.get()) + float(e2.get())\n        result_lbl.config(text=f\"Жыйынтык: {res}\")\n    except ValueError:\n        messagebox.showerror(\"Ката\", \"Сан жазыңыз!\")\n\nroot = tk.Tk()\nroot.title(\"Калькулятор\")\ne1 = tk.Entry(root)\ne1.pack(pady=5)\ne2 = tk.Entry(root)\ne2.pack(pady=5)\ntk.Button(root, text=\"Кошуу\", command=add_numbers).pack(pady=5)\nresult_lbl = tk.Label(root, text=\"Жыйынтык: —\")\nresult_lbl.pack(pady=10)\nroot.mainloop()\n",
+    "examples": [{ "input": "", "output": "GUI калькулятор терезеси" }],
+    "hints": ["e1.get() киргизилген текстти алат."],
+    "tests": [],
+    "requiresDesktopGui": true
+  }
+]

@@ -1,0 +1,45 @@
+name: Build Windows Installer (.exe)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install --no-save electron electron-builder
+
+      - name: Download portable CPython 3.12.8 with Tcl/Tk
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "runtime\python" | Out-Null
+          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/python/3.12.8" -OutFile "python.zip"
+          Expand-Archive -Path "python.zip" -DestinationPath "py_tmp" -Force
+          Copy-Item -Path "py_tmp\tools\*" -Destination "runtime\python" -Recurse -Force
+          Remove-Item -Force "python.zip"
+          Remove-Item -Recurse -Force "py_tmp"
+          .\runtime\python\python.exe -c "import tkinter, turtle; print('CPython OK')"
+
+      - name: Build Windows Setup.exe
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run dist:win
+
+      - name: Upload Setup.exe Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Python-EDU-IDE-Windows-Setup
+          path: release/*.exe
