@@ -5,9 +5,14 @@ on:
   push:
     branches: [main, master]
 
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows-exe:
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,47 +22,106 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install project dependencies and Electron
-        run: |
-          npm install --legacy-peer-deps --no-audit --no-fund
-          npm install --save-dev --legacy-peer-deps --no-audit --no-fund electron electron-builder
+      - name: Setup Python 3.12 (with Tcl/Tk)
+        id: setup-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
 
-      - name: Install full CPython 3.12.8 with Tcl/Tk (Turtle & Tkinter)
+      - name: Exclude workspace from Defender scan (speed up build)
         shell: pwsh
         run: |
-          $targetDir = Join-Path $PWD "runtime\python"
-          New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
-          $installerPath = Join-Path $env:TEMP "python-3.12.8-amd64.exe"
-          Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.12.8/python-3.12.8-amd64.exe" -OutFile $installerPath -UseBasicParsing
-          $proc = Start-Process -FilePath $installerPath -ArgumentList @(
-            "/quiet",
-            "InstallAllUsers=0",
-            "PrependPath=0",
-            "AssociateFiles=0",
-            "Shortcuts=0",
-            "Include_tcltk=1",
-            "Include_test=0",
-            "Include_pip=0",
-            "Include_doc=0",
-            "Include_launcher=0",
-            "TargetDir=$targetDir"
-          ) -Wait -PassThru
-          if ($proc.ExitCode -ne 0) {
-            throw "Python installer failed with exit code $($proc.ExitCode)"
-          }
-          Remove-Item -Force $installerPath -ErrorAction SilentlyContinue
-          & (Join-Path $targetDir "python.exe") -c "import tkinter, turtle; print('CPython + Tkinter + Turtle OK')"
-          if ($LASTEXITCODE -ne 0) {
-            throw "Tkinter/Turtle check failed!"
+          try {
+            Add-MpPreference -ExclusionPath $PWD.Path -ErrorAction SilentlyContinue
+            Add-MpPreference -ExclusionPath $env:TEMP -ErrorAction SilentlyContinue
+            Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
           }
 
-      - name: Build Windows Portable & Setup (.exe)
+      - name: Install project dependencies and Electron
+        shell: pwsh
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "npm install failed ($LASTEXITCODE)" }
+          npm install --save-dev --legacy-peer-deps --no-audit --no-fund electron electron-builder
+          if ($LASTEXITCODE -ne 0) { throw "electron/electron-builder install failed ($LASTEXITCODE)" }
+
+      - name: Prepare lean CPython 3.12 runtime (Turtle & Tkinter)
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $src = "${{ steps.setup-python.outputs.pythonLocation }}".TrimEnd('\')
+          $dst = (Join-Path $PWD.Path "runtime\python").TrimEnd('\')
+          if (-not (Test-Path (Join-Path $src "python.exe"))) {
+            throw "Python not found at: $src"
+          }
+          if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+
+          $excludeDirs = @(
+            (Join-Path $src "Lib\test"),
+            (Join-Path $src "Lib\site-packages"),
+            (Join-Path $src "Lib\idlelib"),
+            (Join-Path $src "Lib\ensurepip"),
+            (Join-Path $src "Doc"),
+            (Join-Path $src "include"),
+            (Join-Path $src "libs"),
+            (Join-Path $src "Scripts"),
+            (Join-Path $src "Tools"),
+            "__pycache__"
+          )
+          $roboArgs = @($src, $dst, "/E", "/MT:8", "/NFL", "/NDL", "/NJH", "/NJS", "/NC", "/NS", "/NP", "/XD") + $excludeDirs + @("/XF", "*.pyc", "*.pdb")
+          & robocopy @roboArgs
+          $rc = $LASTEXITCODE
+          if ($rc -ge 8) {
+            throw "robocopy failed with exit code $rc"
+          }
+
+          # Ensure Visual C++ runtime DLLs are bundled alongside python.exe
+          foreach ($dll in @("vcruntime140.dll", "vcruntime140_1.dll")) {
+            $dstDll = Join-Path $dst $dll
+            $sysDll = Join-Path $env:SystemRoot "System32\$dll"
+            if (-not (Test-Path $dstDll) -and (Test-Path $sysDll)) {
+              Copy-Item -Path $sysDll -Destination $dstDll -Force
+            }
+          }
+
+          # Verify copied runtime works isolated (Tkinter + Turtle)
+          $env:TCL_LIBRARY = ""
+          $env:TK_LIBRARY = ""
+          $env:PYTHONHOME = ""
+          $env:PYTHONPATH = ""
+          & (Join-Path $dst "python.exe") -I -c "import sys, tkinter, turtle; print('CPython + Tkinter + Turtle OK:', sys.version, 'Tcl:', tkinter.TclVersion)"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Bundled Tkinter/Turtle verification failed!"
+          }
+
+          $stats = Get-ChildItem -Path $dst -Recurse -File | Measure-Object -Property Length -Sum
+          $sizeMb = [Math]::Round($stats.Sum / 1MB, 1)
+          Write-Host "runtime\python ready: $($stats.Count) files, $sizeMb MB"
+          exit 0
+
+      - name: Build frontend (vite build)
+        shell: pwsh
+        run: |
+          npm run build
+          if ($LASTEXITCODE -ne 0) { throw "vite build failed ($LASTEXITCODE)" }
+
+      - name: Package Windows Portable & Setup (.exe)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npm run dist:win
+          ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
+        shell: pwsh
+        run: |
+          npx electron-builder --win --config electron-builder.json --publish never
+          if ($LASTEXITCODE -ne 0) { throw "electron-builder failed ($LASTEXITCODE)" }
+          Get-ChildItem -Path release -Filter "*.exe" | Select-Object Name, @{N='SizeMB';E={[Math]::Round($_.Length/1MB,1)}}
 
       - name: Upload Windows .exe Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Python-EDU-IDE-Windows-EXE
           path: release/*.exe
+          if-no-files-found: error

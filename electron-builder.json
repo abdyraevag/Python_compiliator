@@ -1,14 +1,19 @@
 {
   "appId": "kg.edu.pythonide",
   "productName": "Python EDU IDE",
+  "compression": "normal",
+  "npmRebuild": false,
+  "buildDependenciesFromSource": false,
   "directories": {
     "output": "release"
   },
   "files": [
     "dist/**/*",
     "!dist/Python_EDU_IDE_Portable.html",
-    "electron/**/*",
-    "src/data/tasks.json"
+    "!dist/assets/aistudio/**/*",
+    "electron/**/*.cjs",
+    "src/data/tasks.json",
+    "!node_modules/**/*"
   ],
   "extraResources": [
     {
