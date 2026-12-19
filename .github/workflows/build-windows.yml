@@ -19,8 +19,8 @@ jobs:
 
       - name: Install project dependencies and Electron
         run: |
-          npm install --no-audit --no-fund
-          npm install --save-dev --no-audit --no-fund electron electron-builder
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm install --save-dev --legacy-peer-deps --no-audit --no-fund electron electron-builder
 
       - name: Install full CPython 3.12.8 with Tcl/Tk (Turtle & Tkinter)
         shell: pwsh

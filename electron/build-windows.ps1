@@ -25,12 +25,12 @@ if (-not (Get-Command "node" -ErrorAction SilentlyContinue)) {
 Write-Host ("   Даяр: Node.js " + (node -v)) -ForegroundColor Green
 
 Write-Host "[2/5] Тиркеменин китепканалары орнотулууда..." -ForegroundColor Cyan
-& npm.cmd install --no-audit --no-fund
+& npm.cmd install --legacy-peer-deps --no-audit --no-fund
 if ($LASTEXITCODE -ne 0) { throw "npm install ийгиликсиз аяктады." }
 
 Write-Host "[3/5] Electron жана Electron Builder даярдалууда..." -ForegroundColor Cyan
 if (-not (Test-Path (Join-Path $ProjectRoot "node_modules\electron")) -or -not (Test-Path (Join-Path $ProjectRoot "node_modules\electron-builder"))) {
-    & npm.cmd install --no-save --no-audit --no-fund electron electron-builder
+    & npm.cmd install --save-dev --legacy-peer-deps --no-audit --no-fund electron electron-builder
     if ($LASTEXITCODE -ne 0) { throw "Electron орнотуу ийгиликсиз аяктады." }
 }
 
