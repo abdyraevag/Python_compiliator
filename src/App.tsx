@@ -541,6 +541,20 @@ export default function App() {
     setShowSettingsModal(false);
   }, []);
 
+  const canDownloadPortable =
+    runtimeInfo.environment === 'web-pyodide' &&
+    typeof window !== 'undefined' &&
+    window.location.protocol !== 'file:';
+
+  const handleDownloadPortable = useCallback(() => {
+    const link = document.createElement('a');
+    link.href = './Python_EDU_IDE_Portable.html';
+    link.download = 'Python_EDU_IDE_Portable.html';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }, []);
+
   // Global keyboard shortcuts (Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S, F5)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -592,6 +606,7 @@ export default function App() {
         }
         onOpenSettings={() => setShowSettingsModal(true)}
         onOpenHelp={() => setShowHelpModal(true)}
+        onDownloadPortable={canDownloadPortable ? handleDownloadPortable : undefined}
       />
 
       {recoveredBanner && (
@@ -774,7 +789,11 @@ export default function App() {
       )}
 
       {showHelpModal && (
-        <HelpRuntimeModal runtimeInfo={runtimeInfo} onClose={() => setShowHelpModal(false)} />
+        <HelpRuntimeModal
+          runtimeInfo={runtimeInfo}
+          onDownloadPortable={canDownloadPortable ? handleDownloadPortable : undefined}
+          onClose={() => setShowHelpModal(false)}
+        />
       )}
     </div>
   );

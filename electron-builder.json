@@ -6,6 +6,7 @@
   },
   "files": [
     "dist/**/*",
+    "!dist/Python_EDU_IDE_Portable.html",
     "electron/**/*",
     "src/data/tasks.json"
   ],
@@ -19,17 +20,25 @@
   "win": {
     "target": [
       {
+        "target": "portable",
+        "arch": ["x64"]
+      },
+      {
         "target": "nsis",
         "arch": ["x64"]
       }
     ],
-    "artifactName": "Python_EDU_IDE_Setup_${version}.${ext}"
+    "artifactName": "Python_EDU_IDE_${version}_${arch}.${ext}"
+  },
+  "portable": {
+    "artifactName": "Python_EDU_IDE_Portable_${version}.${ext}"
   },
   "nsis": {
     "oneClick": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "perMachine": false,
-    "runAfterFinish": true
+    "runAfterFinish": true,
+    "artifactName": "Python_EDU_IDE_Setup_${version}.${ext}"
   }
 }

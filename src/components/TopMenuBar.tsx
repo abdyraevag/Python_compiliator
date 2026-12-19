@@ -20,6 +20,7 @@ interface TopMenuBarProps {
   onToggleTheme: () => void;
   onOpenSettings: () => void;
   onOpenHelp: () => void;
+  onDownloadPortable?: () => void;
 }
 
 type MenuKey = 'file' | 'edit' | 'view' | 'settings' | 'help' | null;
@@ -42,6 +43,7 @@ export function TopMenuBar({
   onToggleTheme,
   onOpenSettings,
   onOpenHelp,
+  onDownloadPortable,
 }: TopMenuBarProps) {
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [showRecentSubmenu, setShowRecentSubmenu] = useState(false);
@@ -188,6 +190,21 @@ export function TopMenuBar({
                   <span>Башкача сактоо...</span>
                   <span className="font-mono text-[11px] opacity-60">Ctrl+Shift+S</span>
                 </button>
+                {onDownloadPortable && (
+                  <>
+                    <div className="my-1 border-t border-slate-200 dark:border-slate-700" />
+                    <button
+                      type="button"
+                      className={menuItemClass}
+                      onClick={() => {
+                        onDownloadPortable();
+                        closeAll();
+                      }}
+                    >
+                      <span>Көчмө версия жүктөө (.html)</span>
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>

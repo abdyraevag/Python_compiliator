@@ -4,6 +4,15 @@ import type {
   PythonExecutionService,
   RuntimeInfo,
 } from '../types/ide';
+import {
+  PYODIDE_CLASSIC_SCRIPT_URL,
+  PYODIDE_INDEX_URL,
+  PYTHON_BATCH_CODE,
+  PYTHON_BOOTSTRAP_CODE,
+  PYTHON_INTERACTIVE_CODE,
+  createPyodideWorkerScript,
+  extractLineNumber,
+} from '../workers/pyodideShared';
 
 interface WorkerMessage {
   type:
@@ -27,8 +36,30 @@ interface WorkerMessage {
   stderr?: string;
 }
 
+interface PyodideInstance {
+  runPythonAsync: (code: string) => Promise<unknown>;
+  globals: {
+    set: (key: string, value: unknown) => void;
+  };
+  FS: {
+    mkdirTree: (path: string) => void;
+  };
+  version?: string;
+}
+
+declare global {
+  interface Window {
+    loadPyodide?: (options: { indexURL: string }) => Promise<PyodideInstance>;
+  }
+}
+
 class PyodideExecutionService implements PythonExecutionService {
   private worker: Worker | null = null;
+  private workerBlobUrl: string | null = null;
+  private useMainThreadFallback = false;
+  private mainPyodide: PyodideInstance | null = null;
+  private mainInitPromise: Promise<PyodideInstance> | null = null;
+
   private pythonVersion = '3.12 (Pyodide)';
   private activeRunId: string | null = null;
   private activeCode = '';
@@ -43,31 +74,228 @@ class PyodideExecutionService implements PythonExecutionService {
     { resolve: (res: BatchRunResult) => void; timer: number }
   >();
 
-  private ensureWorker(): Worker {
+  private ensureWorker(): Worker | null {
+    if (this.useMainThreadFallback) return null;
     if (this.worker) return this.worker;
-    const worker = new Worker(new URL('../workers/pyodideWorker.ts', import.meta.url), {
-      type: 'module',
-    });
 
-    worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
-      this.handleWorkerMessage(event.data);
-    };
-
-    worker.onerror = (err) => {
-      if (this.activeCallbacks && this.activeRunId) {
-        this.clearTimeoutTimer();
-        this.activeCallbacks.onStderr(`Worker катасы: ${err.message || 'Белгисиз ката'}`);
-        this.activeCallbacks.onStatusChange('error');
-        this.activeCallbacks.onComplete({
-          exitCode: 1,
-          durationMs: Math.round(performance.now() - this.runStartedAt),
+    try {
+      if (!this.workerBlobUrl) {
+        const blob = new Blob([createPyodideWorkerScript()], {
+          type: 'text/javascript',
         });
+        this.workerBlobUrl = URL.createObjectURL(blob);
+      }
+
+      const worker = new Worker(this.workerBlobUrl);
+
+      worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
+        this.handleWorkerMessage(event.data);
+      };
+
+      worker.onerror = () => {
+        // On file:// or restricted environments where Blob Worker fails,
+        // transparently switch to main-thread <script> Pyodide runner.
+        const wasRunning = Boolean(this.activeRunId && this.activeCallbacks);
+        const savedCode = this.activeCode;
+        const savedTimeout = this.activeTimeoutMs;
+        const savedCallbacks = this.activeCallbacks;
+        const savedInputs = [...this.activeInputs];
+
+        this.destroyWorker();
+        this.useMainThreadFallback = true;
+
+        if (wasRunning && savedCallbacks) {
+          void this.runOnMainThread(
+            this.activeRunId!,
+            savedCode,
+            savedInputs,
+            savedInputs.length,
+            savedCallbacks,
+            savedTimeout
+          );
+        }
+      };
+
+      this.worker = worker;
+      return worker;
+    } catch {
+      this.useMainThreadFallback = true;
+      return null;
+    }
+  }
+
+  private destroyWorker(): void {
+    if (this.worker) {
+      this.worker.terminate();
+      this.worker = null;
+    }
+  }
+
+  private async loadPyodideScriptTag(): Promise<void> {
+    if (typeof window.loadPyodide === 'function') return;
+    await new Promise<void>((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>(
+        `script[src="${PYODIDE_CLASSIC_SCRIPT_URL}"]`
+      );
+      if (existing) {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener(
+          'error',
+          () => reject(new Error('Pyodide скриптин жүктөө мүмкүн болгон жок.')),
+          { once: true }
+        );
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = PYODIDE_CLASSIC_SCRIPT_URL;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () =>
+        reject(
+          new Error(
+            'Интернет байланышы жок же Pyodide CDN жеткиликсиз. Биринчи жолу иштетүүдө интернет талап кылынат.'
+          )
+        );
+      document.head.appendChild(script);
+    });
+  }
+
+  private async ensureMainPyodide(callbacks?: ExecutionCallbacks): Promise<PyodideInstance> {
+    if (this.mainPyodide) return this.mainPyodide;
+    if (this.mainInitPromise) return this.mainInitPromise;
+
+    this.mainInitPromise = (async () => {
+      callbacks?.onStatusChange('loading_runtime');
+      await this.loadPyodideScriptTag();
+      if (typeof window.loadPyodide !== 'function') {
+        throw new Error('loadPyodide функциясы табылган жок.');
+      }
+      const instance = await window.loadPyodide({ indexURL: PYODIDE_INDEX_URL });
+      try {
+        instance.FS.mkdirTree('/workspace');
+      } catch {
+        // Ignore if exists
+      }
+      await instance.runPythonAsync(PYTHON_BOOTSTRAP_CODE);
+      this.mainPyodide = instance;
+      if (instance.version) {
+        this.pythonVersion = `${instance.version} (Pyodide)`;
+      }
+      return instance;
+    })();
+
+    try {
+      return await this.mainInitPromise;
+    } catch (err) {
+      this.mainInitPromise = null;
+      throw err;
+    }
+  }
+
+  private async runOnMainThread(
+    runId: string,
+    code: string,
+    inputs: string[],
+    suppressBeforeInputIndex: number,
+    callbacks: ExecutionCallbacks,
+    _timeoutMs: number
+  ): Promise<void> {
+    try {
+      const py = await this.ensureMainPyodide(callbacks);
+      if (this.activeRunId !== runId) return;
+
+      callbacks.onStatusChange('running');
+
+      let pendingInputPrompt: string | null = null;
+      py.globals.set('__edu_code', code);
+      py.globals.set('__edu_inputs', inputs);
+      py.globals.set('__edu_suppress_before', suppressBeforeInputIndex);
+      py.globals.set('__edu_emit_stdout', (text: string) => {
+        if (this.activeRunId === runId) {
+          callbacks.onStdout(text);
+        }
+      });
+      py.globals.set('__edu_request_input', (promptText: string) => {
+        pendingInputPrompt = promptText;
+      });
+
+      const runnerResult = await py.runPythonAsync(PYTHON_INTERACTIVE_CODE);
+      if (this.activeRunId !== runId) return;
+
+      const [status, stderrText] = (runnerResult as { toJs?: () => [string, string] })?.toJs
+        ? (runnerResult as { toJs: () => [string, string] }).toJs()
+        : (runnerResult as [string, string]);
+
+      const durationMs = Math.round(performance.now() - this.runStartedAt);
+      this.clearTimeoutTimer();
+
+      if (status === 'waiting_input') {
+        callbacks.onStatusChange('waiting_input');
+        callbacks.onInputRequest(pendingInputPrompt ?? '');
+      } else if (status === 'error') {
+        callbacks.onStderr(stderrText, extractLineNumber(stderrText));
+        callbacks.onStatusChange('error');
+        callbacks.onComplete({ exitCode: 1, durationMs });
+        this.resetInteractiveState();
+      } else {
+        callbacks.onStatusChange('success');
+        callbacks.onComplete({ exitCode: 0, durationMs });
         this.resetInteractiveState();
       }
-    };
+    } catch (err) {
+      if (this.activeRunId !== runId) return;
+      this.clearTimeoutTimer();
+      callbacks.onStderr(
+        err instanceof Error ? err.message : 'Python кодун аткарууда ката кетти.'
+      );
+      callbacks.onStatusChange('error');
+      callbacks.onComplete({
+        exitCode: 1,
+        durationMs: Math.round(performance.now() - this.runStartedAt),
+      });
+      this.resetInteractiveState();
+    }
+  }
 
-    this.worker = worker;
-    return worker;
+  private async runBatchOnMainThread(
+    runId: string,
+    code: string,
+    stdinInput: string
+  ): Promise<BatchRunResult> {
+    const start = performance.now();
+    try {
+      const py = await this.ensureMainPyodide();
+      const inputLines =
+        stdinInput === '' ? [] : stdinInput.replace(/\r\n/g, '\n').split('\n');
+
+      py.globals.set('__edu_batch_code', code);
+      py.globals.set('__edu_batch_inputs', inputLines);
+      py.globals.set('__edu_batch_id', runId.replace(/[^a-zA-Z0-9_-]/g, ''));
+
+      const res = await py.runPythonAsync(PYTHON_BATCH_CODE);
+      const [stdout, stderr, exitCode] = (
+        res as { toJs?: () => [string, string, number] }
+      )?.toJs
+        ? (res as { toJs: () => [string, string, number] }).toJs()
+        : (res as [string, string, number]);
+
+      return {
+        stdout: stdout ?? '',
+        stderr: stderr ?? '',
+        exitCode: exitCode ?? 1,
+        durationMs: Math.round(performance.now() - start),
+        timedOut: false,
+      };
+    } catch (err) {
+      return {
+        stdout: '',
+        stderr: err instanceof Error ? err.message : 'Тест аткарууда ката кетти.',
+        exitCode: 1,
+        durationMs: Math.round(performance.now() - start),
+        timedOut: false,
+      };
+    }
   }
 
   private clearTimeoutTimer(): void {
@@ -170,7 +398,9 @@ class PyodideExecutionService implements PythonExecutionService {
       if (this.activeRunId !== runId || !this.activeCallbacks) return;
       const cb = this.activeCallbacks;
       const durationMs = Math.round(performance.now() - this.runStartedAt);
-      this.terminateAndRespawn();
+      if (!this.useMainThreadFallback) {
+        this.terminateAndRespawn();
+      }
       cb.onStderr(
         `\nАткаруу убактысы ашты (${Math.round(timeoutMs / 1000)} сек). Чексиз цикл болушу мүмкүн — процесс токтотулду.`
       );
@@ -181,17 +411,16 @@ class PyodideExecutionService implements PythonExecutionService {
   }
 
   private terminateAndRespawn(): void {
-    if (this.worker) {
-      this.worker.terminate();
-      this.worker = null;
-    }
+    this.destroyWorker();
     this.ensureWorker();
   }
 
   getRuntimeInfo(): RuntimeInfo {
+    const isFileProtocol =
+      typeof window !== 'undefined' && window.location.protocol === 'file:';
     return {
       environment: 'web-pyodide',
-      pythonVersion: this.pythonVersion,
+      pythonVersion: isFileProtocol ? `${this.pythonVersion} · Көчмө` : this.pythonVersion,
       supportsInteractiveInput: true,
       supportsTurtleGui: false,
       supportsTkinterGui: false,
@@ -204,7 +433,6 @@ class PyodideExecutionService implements PythonExecutionService {
       this.stop();
     }
 
-    const worker = this.ensureWorker();
     const runId = `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
     this.activeRunId = runId;
@@ -215,35 +443,51 @@ class PyodideExecutionService implements PythonExecutionService {
     this.runStartedAt = performance.now();
 
     callbacks.onStatusChange('running');
-    this.startTimeoutGuard(runId, timeoutMs);
 
-    worker.postMessage({
-      type: 'run_interactive',
-      runId,
-      code,
-      inputs: [],
-      suppressBeforeInputIndex: 0,
-    });
+    const worker = this.ensureWorker();
+    if (worker) {
+      this.startTimeoutGuard(runId, timeoutMs);
+      worker.postMessage({
+        type: 'run_interactive',
+        runId,
+        code,
+        inputs: [],
+        suppressBeforeInputIndex: 0,
+      });
+    } else {
+      await this.runOnMainThread(runId, code, [], 0, callbacks, timeoutMs);
+    }
   }
 
   submitInput(value: string): void {
     if (!this.activeRunId || !this.activeCallbacks) return;
-    const worker = this.ensureWorker();
     const suppressBefore = this.activeInputs.length + 1;
     this.activeInputs = [...this.activeInputs, value];
 
     const newRunId = `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     this.activeRunId = newRunId;
     this.activeCallbacks.onStatusChange('running');
-    this.startTimeoutGuard(newRunId, this.activeTimeoutMs);
 
-    worker.postMessage({
-      type: 'run_interactive',
-      runId: newRunId,
-      code: this.activeCode,
-      inputs: this.activeInputs,
-      suppressBeforeInputIndex: suppressBefore,
-    });
+    const worker = this.ensureWorker();
+    if (worker) {
+      this.startTimeoutGuard(newRunId, this.activeTimeoutMs);
+      worker.postMessage({
+        type: 'run_interactive',
+        runId: newRunId,
+        code: this.activeCode,
+        inputs: this.activeInputs,
+        suppressBeforeInputIndex: suppressBefore,
+      });
+    } else {
+      void this.runOnMainThread(
+        newRunId,
+        this.activeCode,
+        this.activeInputs,
+        suppressBefore,
+        this.activeCallbacks,
+        this.activeTimeoutMs
+      );
+    }
   }
 
   stop(): void {
@@ -251,7 +495,9 @@ class PyodideExecutionService implements PythonExecutionService {
     const cb = this.activeCallbacks;
     const durationMs = this.runStartedAt ? Math.round(performance.now() - this.runStartedAt) : 0;
     this.resetInteractiveState();
-    this.terminateAndRespawn();
+    if (!this.useMainThreadFallback) {
+      this.terminateAndRespawn();
+    }
 
     if (cb) {
       cb.onStatusChange('stopped');
@@ -260,8 +506,12 @@ class PyodideExecutionService implements PythonExecutionService {
   }
 
   async runBatchTest(code: string, stdinInput: string, timeoutMs: number): Promise<BatchRunResult> {
-    const worker = this.ensureWorker();
     const runId = `test-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const worker = this.ensureWorker();
+
+    if (!worker) {
+      return this.runBatchOnMainThread(runId, code, stdinInput);
+    }
 
     return new Promise((resolve) => {
       const timer = window.setTimeout(() => {
@@ -292,9 +542,10 @@ class PyodideExecutionService implements PythonExecutionService {
       window.clearTimeout(entry.timer);
     }
     this.batchResolvers.clear();
-    if (this.worker) {
-      this.worker.terminate();
-      this.worker = null;
+    this.destroyWorker();
+    if (this.workerBlobUrl) {
+      URL.revokeObjectURL(this.workerBlobUrl);
+      this.workerBlobUrl = null;
     }
   }
 }

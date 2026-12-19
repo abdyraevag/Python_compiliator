@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -41,22 +41,27 @@ $TkinterDir = Join-Path $RuntimePythonDir "Lib\tkinter"
 
 if (-not (Test-Path $PythonExe) -or -not (Test-Path $TkinterDir)) {
     New-Item -ItemType Directory -Force -Path $RuntimePythonDir | Out-Null
-    $NugetUrl = "https://www.nuget.org/api/v2/package/python/3.12.8"
-    $TempZip = Join-Path $env:TEMP "python_portable_3_12_8.zip"
-    $TempExtract = Join-Path $env:TEMP "python_portable_extract"
+    $InstallerUrl = "https://www.python.org/ftp/python/3.12.8/python-3.12.8-amd64.exe"
+    $TempInstaller = Join-Path $env:TEMP "python-3.12.8-amd64.exe"
 
-    Invoke-WebRequest -Uri $NugetUrl -OutFile $TempZip -UseBasicParsing
-    if (Test-Path $TempExtract) { Remove-Item -Recurse -Force $TempExtract }
-    Expand-Archive -Path $TempZip -DestinationPath $TempExtract -Force
-
-    $ToolsDir = Join-Path $TempExtract "tools"
-    if (-not (Test-Path (Join-Path $ToolsDir "python.exe"))) {
-        throw "CPython пакетинен python.exe табылган жок."
+    Invoke-WebRequest -Uri $InstallerUrl -OutFile $TempInstaller -UseBasicParsing
+    $proc = Start-Process -FilePath $TempInstaller -ArgumentList @(
+        "/quiet",
+        "InstallAllUsers=0",
+        "PrependPath=0",
+        "AssociateFiles=0",
+        "Shortcuts=0",
+        "Include_tcltk=1",
+        "Include_test=0",
+        "Include_pip=0",
+        "Include_doc=0",
+        "Include_launcher=0",
+        "TargetDir=$RuntimePythonDir"
+    ) -Wait -PassThru
+    Remove-Item -Force $TempInstaller -ErrorAction SilentlyContinue
+    if ($proc.ExitCode -ne 0) {
+        throw "CPython орнотуу ийгиликсиз аяктады (код: $($proc.ExitCode))."
     }
-
-    Copy-Item -Path (Join-Path $ToolsDir "*") -Destination $RuntimePythonDir -Recurse -Force
-    Remove-Item -Force $TempZip -ErrorAction SilentlyContinue
-    Remove-Item -Recurse -Force $TempExtract -ErrorAction SilentlyContinue
 }
 
 & $PythonExe -c "import tkinter, turtle"

@@ -1,9 +1,9 @@
-name: Build Windows Installer (.exe)
+name: Build Windows EXE (Portable & Setup)
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
   build-windows-exe:
@@ -12,34 +12,52 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js LTS
+      - name: Setup Node.js 22 LTS
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Install dependencies
+      - name: Install project dependencies and Electron
         run: |
-          npm install
-          npm install --no-save electron electron-builder
+          npm install --no-audit --no-fund
+          npm install --save-dev --no-audit --no-fund electron electron-builder
 
-      - name: Download portable CPython 3.12.8 with Tcl/Tk
+      - name: Install full CPython 3.12.8 with Tcl/Tk (Turtle & Tkinter)
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "runtime\python" | Out-Null
-          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/python/3.12.8" -OutFile "python.zip"
-          Expand-Archive -Path "python.zip" -DestinationPath "py_tmp" -Force
-          Copy-Item -Path "py_tmp\tools\*" -Destination "runtime\python" -Recurse -Force
-          Remove-Item -Force "python.zip"
-          Remove-Item -Recurse -Force "py_tmp"
-          .\runtime\python\python.exe -c "import tkinter, turtle; print('CPython OK')"
+          $targetDir = Join-Path $PWD "runtime\python"
+          New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+          $installerPath = Join-Path $env:TEMP "python-3.12.8-amd64.exe"
+          Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.12.8/python-3.12.8-amd64.exe" -OutFile $installerPath -UseBasicParsing
+          $proc = Start-Process -FilePath $installerPath -ArgumentList @(
+            "/quiet",
+            "InstallAllUsers=0",
+            "PrependPath=0",
+            "AssociateFiles=0",
+            "Shortcuts=0",
+            "Include_tcltk=1",
+            "Include_test=0",
+            "Include_pip=0",
+            "Include_doc=0",
+            "Include_launcher=0",
+            "TargetDir=$targetDir"
+          ) -Wait -PassThru
+          if ($proc.ExitCode -ne 0) {
+            throw "Python installer failed with exit code $($proc.ExitCode)"
+          }
+          Remove-Item -Force $installerPath -ErrorAction SilentlyContinue
+          & (Join-Path $targetDir "python.exe") -c "import tkinter, turtle; print('CPython + Tkinter + Turtle OK')"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Tkinter/Turtle check failed!"
+          }
 
-      - name: Build Windows Setup.exe
+      - name: Build Windows Portable & Setup (.exe)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
         run: npm run dist:win
 
-      - name: Upload Setup.exe Artifact
+      - name: Upload Windows .exe Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Python-EDU-IDE-Windows-Setup
+          name: Python-EDU-IDE-Windows-EXE
           path: release/*.exe

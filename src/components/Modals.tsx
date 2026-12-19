@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import type { AppSettings, RuntimeInfo } from '../types/ide';
 
 interface UnsavedChangesModalProps {
@@ -201,10 +201,15 @@ export function SettingsModal({
 
 interface HelpRuntimeModalProps {
   runtimeInfo: RuntimeInfo;
+  onDownloadPortable?: () => void;
   onClose: () => void;
 }
 
-export function HelpRuntimeModal({ runtimeInfo, onClose }: HelpRuntimeModalProps) {
+export function HelpRuntimeModal({
+  runtimeInfo,
+  onDownloadPortable,
+  onClose,
+}: HelpRuntimeModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -256,23 +261,33 @@ export function HelpRuntimeModal({ runtimeInfo, onClose }: HelpRuntimeModalProps
               Аткаруу чөйрөсүнүн чектөөлөрү
             </h4>
             {runtimeInfo.environment === 'web-pyodide' ? (
-              <div className="space-y-1.5">
+              <div className="space-y-2.5">
                 <p>
-                  Азыркы учурда сиз <strong>веб-прототип (Pyodide WebAssembly)</strong> режиминде
+                  Азыркы учурда сиз <strong>веб/көчмө (Pyodide WebAssembly)</strong> режиминде
                   иштеп жатасыз. Бул режимде стандарттык Python, <code className="font-mono">print()</code>,{' '}
                   <code className="font-mono">input()</code>, циклдер, тизмелер, сөздүктөр,
                   функциялар, файлдар (виртуалдык ФС) жана автотесттер толук иштейт. Бирок{' '}
                   <strong>Turtle</strong> жана <strong>Tkinter</strong> графикалык терезелери
-                  браузерде колдоолбойт — алар Electron + камтылган Windows CPython (Tcl/Tk)
-                  версиясында гана иштейт.
+                  браузерде колдоолбойт — алар Windows Desktop (CPython Tcl/Tk) версиясында гана
+                  иштейт.
                 </p>
                 <p>
-                  Windows&apos;ко орнотуу үчүн долбоорду ZIP түрүндө жүктөп алып, архивден чыгарып,
-                  ичиндеги <code className="font-mono">SETUP.bat</code> файлын иштетиңиз — ал
-                  автоматтык түрдө CPython, Electron жана{' '}
-                  <code className="font-mono">Python_EDU_IDE_Setup_1.0.0.exe</code> орнотуучусун
-                  даярдайт.
+                  <strong>Орнотуусуз локалдуу иштетүү (көчмө версия):</strong>{' '}
+                  <code className="font-mono">Python_EDU_IDE_Portable.html</code> файлын жүктөп
+                  алып, Windows&apos;та эки жолу бассаңыз жетиштүү — эч кандай программа орнотуунун
+                  кереги жок, түздөн-түз браузерде ачылат (Python чөйрөсүн биринчи жолу жүктөө
+                  үчүн гана интернет керек).
                 </p>
+                {onDownloadPortable && (
+                  <button
+                    type="button"
+                    onClick={onDownloadPortable}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Көчмө версияны жүктөө (Python_EDU_IDE_Portable.html)</span>
+                  </button>
+                )}
               </div>
             ) : (
               <p>
