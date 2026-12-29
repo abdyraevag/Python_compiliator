@@ -1,0 +1,50 @@
+{
+  "appId": "kg.edu.pythonide.win7",
+  "productName": "Python EDU IDE",
+  "compression": "normal",
+  "npmRebuild": false,
+  "buildDependenciesFromSource": false,
+  "directories": {
+    "output": "release-win7"
+  },
+  "files": [
+    "dist/**/*",
+    "!dist/Python_EDU_IDE_Portable.html",
+    "!dist/assets/aistudio/**/*",
+    "electron/**/*.cjs",
+    "src/data/tasks.json",
+    "!node_modules/**/*"
+  ],
+  "extraResources": [
+    {
+      "from": "runtime/python",
+      "to": "runtime/python",
+      "filter": ["**/*"]
+    }
+  ],
+  "win": {
+    "signAndEditExecutable": false,
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      },
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "Python_EDU_IDE_Win7_${version}_${arch}.${ext}"
+  },
+  "portable": {
+    "artifactName": "Python_EDU_IDE_Win7_Portable_${version}.${ext}"
+  },
+  "nsis": {
+    "oneClick": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "perMachine": false,
+    "runAfterFinish": true,
+    "artifactName": "Python_EDU_IDE_Win7_Setup_${version}.${ext}"
+  }
+}

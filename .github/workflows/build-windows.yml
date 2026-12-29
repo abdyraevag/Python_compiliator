@@ -5,6 +5,9 @@ on:
   push:
     branches: [main, master]
 
+permissions:
+  contents: write
+
 concurrency:
   group: build-windows-${{ github.ref }}
   cancel-in-progress: true
@@ -29,12 +32,13 @@ jobs:
           python-version: '3.12'
           architecture: 'x64'
 
-      - name: Exclude workspace from Defender scan (speed up build)
+      - name: Exclude workspace and caches from Defender scan
         shell: pwsh
         run: |
           try {
             Add-MpPreference -ExclusionPath $PWD.Path -ErrorAction SilentlyContinue
             Add-MpPreference -ExclusionPath $env:TEMP -ErrorAction SilentlyContinue
+            Add-MpPreference -ExclusionPath (Join-Path $env:LOCALAPPDATA "electron-builder") -ErrorAction SilentlyContinue
             Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
           } catch {
             Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
@@ -52,10 +56,21 @@ jobs:
         shell: pwsh
         run: |
           $ProgressPreference = 'SilentlyContinue'
-          $src = "${{ steps.setup-python.outputs.pythonLocation }}".TrimEnd('\')
+          # actions/setup-python@v5 exports `python-path` (exe) as output and `pythonLocation` as env var
+          $pyExe = "${{ steps.setup-python.outputs.python-path }}"
+          if (-not $pyExe -or -not (Test-Path $pyExe)) {
+            if ($env:pythonLocation -and (Test-Path (Join-Path $env:pythonLocation "python.exe"))) {
+              $pyExe = Join-Path $env:pythonLocation "python.exe"
+            } else {
+              $pyExe = (Get-Command python -ErrorAction Stop).Source
+            }
+          }
+          $src = (Split-Path -Parent $pyExe).TrimEnd('\')
           $dst = (Join-Path $PWD.Path "runtime\python").TrimEnd('\')
+          Write-Host "Copying CPython from: $src -> $dst"
+
           if (-not (Test-Path (Join-Path $src "python.exe"))) {
-            throw "Python not found at: $src"
+            throw "python.exe not found at: $src"
           }
           if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
           New-Item -ItemType Directory -Force -Path $dst | Out-Null
@@ -109,14 +124,32 @@ jobs:
           npm run build
           if ($LASTEXITCODE -ne 0) { throw "vite build failed ($LASTEXITCODE)" }
 
-      - name: Package Windows Portable & Setup (.exe)
+      - name: Pack Electron app directory (win-unpacked)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
           ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
         shell: pwsh
         run: |
-          npx electron-builder --win --config electron-builder.json --publish never
-          if ($LASTEXITCODE -ne 0) { throw "electron-builder failed ($LASTEXITCODE)" }
+          npx electron-builder --win dir --x64 --config electron-builder.json --publish never
+          if ($LASTEXITCODE -ne 0) { throw "electron-builder dir failed ($LASTEXITCODE)" }
+
+      - name: Build Portable (.exe)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
+        shell: pwsh
+        run: |
+          npx electron-builder --win portable --x64 --prepackaged release/win-unpacked --config electron-builder.json --publish never
+          if ($LASTEXITCODE -ne 0) { throw "electron-builder portable failed ($LASTEXITCODE)" }
+
+      - name: Build Setup Installer (.exe)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
+        shell: pwsh
+        run: |
+          npx electron-builder --win nsis --x64 --prepackaged release/win-unpacked --config electron-builder.json --publish never
+          if ($LASTEXITCODE -ne 0) { throw "electron-builder nsis failed ($LASTEXITCODE)" }
           Get-ChildItem -Path release -Filter "*.exe" | Select-Object Name, @{N='SizeMB';E={[Math]::Round($_.Length/1MB,1)}}
 
       - name: Upload Windows .exe Artifacts
@@ -125,3 +158,21 @@ jobs:
           name: Python-EDU-IDE-Windows-EXE
           path: release/*.exe
           if-no-files-found: error
+
+      - name: Publish direct .exe download to GitHub Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "v1.0.0"
+          $files = Get-ChildItem -Path release -Filter "*.exe" | ForEach-Object { $_.FullName }
+          if (-not $files -or $files.Count -eq 0) {
+            throw "No .exe files found in release/"
+          }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --title "Python EDU IDE v1.0.0 (Windows)" --notes "Windows EXE (Portable & Setup) — камтылган Python 3.12 + Turtle + Tkinter."
+          }

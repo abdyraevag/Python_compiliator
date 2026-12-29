@@ -140,6 +140,23 @@ ipcMain.handle('ide:runPython', async (_event, payload) => {
   return { runId };
 });
 
+// IPC: Run isolated Python batch test for automated task grading
+ipcMain.handle('ide:runBatchTest', async (_event, payload) => {
+  if (!payload || typeof payload.code !== 'string') {
+    return {
+      stdout: '',
+      stderr: 'Invalid runBatchTest payload',
+      exitCode: 1,
+      durationMs: 0,
+      timedOut: false,
+    };
+  }
+  const stdinInput = typeof payload.stdinInput === 'string' ? payload.stdinInput : '';
+  const timeoutMs =
+    typeof payload.timeoutMs === 'number' && payload.timeoutMs > 0 ? payload.timeoutMs : 10000;
+  return pythonRunner.runBatch(payload.code, stdinInput, timeoutMs);
+});
+
 ipcMain.on('ide:sendPythonInput', (_event, payload) => {
   if (payload && typeof payload.runId === 'string' && typeof payload.value === 'string') {
     pythonRunner.sendInput(payload.runId, payload.value);

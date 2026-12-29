@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveFile: (payload) => ipcRenderer.invoke('ide:saveFile', payload),
   saveFileAs: (payload) => ipcRenderer.invoke('ide:saveFileAs', payload),
   runPython: (payload) => ipcRenderer.invoke('ide:runPython', payload),
+  runBatchTest: (payload) => ipcRenderer.invoke('ide:runBatchTest', payload),
   sendPythonInput: (payload) => ipcRenderer.send('ide:sendPythonInput', payload),
   stopPython: (payload) => ipcRenderer.invoke('ide:stopPython', payload),
   onPythonEvent: (callback) => {

@@ -159,12 +159,13 @@ export interface ElectronBridgeAPI {
   saveFile: (payload: { filePath: string | null; fileName: string; content: string }) => Promise<FileOperationResult>;
   saveFileAs: (payload: { defaultName: string; content: string }) => Promise<FileOperationResult>;
   runPython: (payload: { code: string; timeoutMs: number; workingDir?: string }) => Promise<{ runId: string }>;
+  runBatchTest: (payload: { code: string; stdinInput: string; timeoutMs: number }) => Promise<BatchRunResult>;
   sendPythonInput: (payload: { runId: string; value: string }) => void;
   stopPython: (payload: { runId: string }) => Promise<void>;
   onPythonEvent: (
     callback: (event: {
       runId: string;
-      type: 'stdout' | 'stderr' | 'exit' | 'error';
+      type: 'stdout' | 'stderr' | 'input_request' | 'exit' | 'error';
       data?: string;
       exitCode?: number;
       durationMs?: number;

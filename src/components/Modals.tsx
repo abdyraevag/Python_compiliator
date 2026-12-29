@@ -149,24 +149,31 @@ export function SettingsModal({
             </select>
           </div>
 
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="timeout-select"
-              className="font-medium text-slate-700 dark:text-slate-200"
-            >
-              Аткаруу чеги (Timeout)
-            </label>
-            <select
-              id="timeout-select"
-              value={settings.timeoutMs}
-              onChange={(e) => onUpdate({ ...settings, timeoutMs: Number(e.target.value) })}
-              className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D1117] text-slate-900 dark:text-slate-100 font-mono"
-            >
-              <option value={5000}>5 секунд</option>
-              <option value={10000}>10 секунд</option>
-              <option value={20000}>20 секунд</option>
-              <option value={30000}>30 секунд</option>
-            </select>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="timeout-select"
+                className="font-medium text-slate-700 dark:text-slate-200"
+              >
+                Аткаруу чеги (Timeout)
+              </label>
+              <select
+                id="timeout-select"
+                value={settings.timeoutMs}
+                onChange={(e) => onUpdate({ ...settings, timeoutMs: Number(e.target.value) })}
+                className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D1117] text-slate-900 dark:text-slate-100 font-mono"
+              >
+                <option value={5000}>5 секунд</option>
+                <option value={10000}>10 секунд</option>
+                <option value={20000}>20 секунд</option>
+                <option value={30000}>30 секунд</option>
+                <option value={45000}>45 секунд</option>
+                <option value={60000}>60 секунд</option>
+              </select>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              input() күткөн учурда жана Turtle/Tkinter терезелеринде таймер автоматтык токтотулбайт.
+            </p>
           </div>
 
           <div className="flex items-center justify-between">

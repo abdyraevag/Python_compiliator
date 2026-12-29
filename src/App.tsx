@@ -447,7 +447,38 @@ export default function App() {
         setActiveTabId(existing.id);
         return;
       }
-      const code = task.starterCode || `# ${task.id}: ${task.title}\n`;
+
+      const rawLines = (task.starterCode || '')
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map((line) => line.replace(/\s+$/, ''))
+        .filter((line) => {
+          const trimmed = line.trim();
+          return trimmed.length > 0 && !trimmed.startsWith('#');
+        });
+
+      // Keep at most 2 starter code lines (and fewer if the full solution is only 1-2 lines)
+      const maxLines = rawLines.length <= 2 ? Math.max(0, rawLines.length - 1) : 2;
+      const keptLines = rawLines.slice(0, maxLines);
+
+      const parts: string[] = [`# Тапшырма: ${task.id} — ${task.title}`];
+      if (keptLines.length > 0) {
+        parts.push(...keptLines);
+        const lastKept = keptLines[keptLines.length - 1];
+        if (lastKept.trimEnd().endsWith(':')) {
+          const indent = lastKept.match(/^\s*/)?.[0] ?? '';
+          parts.push(`${indent}    # Бул блоктун кодун өзүңүз улантып жазыңыз`);
+        }
+      }
+      if (task.hints && task.hints.length > 0) {
+        for (const hint of task.hints.slice(0, 2)) {
+          parts.push(`# Кеңеш: ${hint}`);
+        }
+      }
+      parts.push('# Калган кодун өзүңүз ойлонуп, улантып жазыңыз:');
+      parts.push('');
+      const code = parts.join('\n');
+
       const newTab: EditorTab = {
         id: `tab-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         number: nextTabNumber,
@@ -638,7 +669,6 @@ export default function App() {
             onSaveAsFile={() => activeTab && void saveTabById(activeTab.id, true)}
             onRun={handleRun}
             onStop={handleStop}
-            onClearConsole={handleClearConsole}
             onToggleTheme={() =>
               setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))
             }

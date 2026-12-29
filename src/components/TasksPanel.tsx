@@ -468,15 +468,20 @@ export function TasksPanel({
               {(['all', 'easy', 'medium', 'hard'] as const).map((lvl) => {
                 const label = lvl === 'all' ? 'Баары' : LEVEL_LABELS[lvl];
                 const active = selectedLevel === lvl;
+                const isAll = lvl === 'all';
                 return (
                   <button
                     key={lvl}
                     type="button"
                     onClick={() => setSelectedLevel(lvl)}
                     className={`py-1 px-1.5 rounded text-[11px] font-medium transition-colors whitespace-nowrap ${
-                      active
-                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      isAll
+                        ? active
+                          ? 'bg-blue-600 text-white shadow-xs font-semibold'
+                          : 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-200/80 dark:hover:bg-blue-900/60 font-semibold'
+                        : active
+                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     {label}

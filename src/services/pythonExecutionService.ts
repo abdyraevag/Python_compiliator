@@ -589,6 +589,9 @@ class ElectronExecutionService implements PythonExecutionService {
       } else if (ev.type === 'stderr' && ev.data) {
         const match = ev.data.match(/line (\d+)/);
         this.activeCallbacks.onStderr(ev.data, match ? Number(match[1]) : undefined);
+      } else if (ev.type === 'input_request') {
+        this.activeCallbacks.onStatusChange('waiting_input');
+        this.activeCallbacks.onInputRequest(ev.data ?? '');
       } else if (ev.type === 'exit') {
         const codeExit = ev.exitCode ?? 0;
         this.activeCallbacks.onStatusChange(codeExit === 0 ? 'success' : 'error');
@@ -617,6 +620,7 @@ class ElectronExecutionService implements PythonExecutionService {
 
   submitInput(value: string): void {
     if (this.activeRunId && window.electronAPI) {
+      this.activeCallbacks?.onStatusChange('running');
       window.electronAPI.sendPythonInput({ runId: this.activeRunId, value });
     }
   }
@@ -632,14 +636,17 @@ class ElectronExecutionService implements PythonExecutionService {
     this.cleanupListener();
   }
 
-  async runBatchTest(_code: string, _stdinInput: string, _timeoutMs: number): Promise<BatchRunResult> {
-    return {
-      stdout: '',
-      stderr: 'Desktop batch test runner Electron main процесси аркылуу иштейт.',
-      exitCode: 1,
-      durationMs: 0,
-      timedOut: false,
-    };
+  async runBatchTest(code: string, stdinInput: string, timeoutMs: number): Promise<BatchRunResult> {
+    if (!window.electronAPI || typeof window.electronAPI.runBatchTest !== 'function') {
+      return {
+        stdout: '',
+        stderr: 'Electron автотекшерүү IPC байланышы табылган жок.',
+        exitCode: 1,
+        durationMs: 0,
+        timedOut: false,
+      };
+    }
+    return window.electronAPI.runBatchTest({ code, stdinInput, timeoutMs });
   }
 
   dispose(): void {

@@ -44,19 +44,25 @@ export function StatusBar({
       </div>
 
       <div className="flex items-center gap-3 shrink-0 font-mono tabular-nums">
+        <span className="font-sans text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">
+          &quot;Креатив Софт&quot; автор: Жунусалиев Касымбек
+        </span>
+        <span aria-hidden="true">·</span>
         {autoSaveEnabled && (
           <>
-            <span className="hidden sm:inline font-sans">Автосактоо: {savedTime}</span>
-            <span aria-hidden="true" className="hidden sm:inline">
+            <span className="hidden xl:inline font-sans">Автосактоо: {savedTime}</span>
+            <span aria-hidden="true" className="hidden xl:inline">
               ·
             </span>
           </>
         )}
-        <span>
+        <span className="hidden md:inline">
           Сап {cursor.line}, Мам {cursor.col}
         </span>
-        <span aria-hidden="true">·</span>
-        <span>UTF-8</span>
+        <span aria-hidden="true" className="hidden md:inline">
+          ·
+        </span>
+        <span className="hidden sm:inline">UTF-8</span>
       </div>
     </footer>
   );

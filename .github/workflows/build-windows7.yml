@@ -1,0 +1,160 @@
+name: Build Windows 7 EXE (Electron 22 + Python 3.8)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-windows7-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows7-exe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Python 3.8.10 (last Python supporting Windows 7)
+        id: setup-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8.10'
+          architecture: 'x64'
+
+      - name: Exclude workspace and caches from Defender scan
+        shell: pwsh
+        run: |
+          try {
+            Add-MpPreference -ExclusionPath $PWD.Path -ErrorAction SilentlyContinue
+            Add-MpPreference -ExclusionPath $env:TEMP -ErrorAction SilentlyContinue
+            Add-MpPreference -ExclusionPath (Join-Path $env:LOCALAPPDATA "electron-builder") -ErrorAction SilentlyContinue
+            Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+          }
+
+      - name: Install dependencies + Electron 22.3.27 (last Win7 Electron)
+        shell: pwsh
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "npm install failed ($LASTEXITCODE)" }
+          npm install --save-dev --legacy-peer-deps --no-audit --no-fund electron@22.3.27 electron-builder@24.13.3
+          if ($LASTEXITCODE -ne 0) { throw "Electron 22 / builder install failed ($LASTEXITCODE)" }
+
+      - name: Prepare lean CPython 3.8.10 runtime (Turtle & Tkinter)
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $pyExe = "${{ steps.setup-python.outputs.python-path }}"
+          if (-not $pyExe -or -not (Test-Path $pyExe)) {
+            if ($env:pythonLocation -and (Test-Path (Join-Path $env:pythonLocation "python.exe"))) {
+              $pyExe = Join-Path $env:pythonLocation "python.exe"
+            } else {
+              $pyExe = (Get-Command python -ErrorAction Stop).Source
+            }
+          }
+          $src = (Split-Path -Parent $pyExe).TrimEnd('\')
+          $dst = (Join-Path $PWD.Path "runtime\python").TrimEnd('\')
+          Write-Host "Copying CPython 3.8 from: $src -> $dst"
+
+          if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+
+          $excludeDirs = @(
+            (Join-Path $src "Lib\test"),
+            (Join-Path $src "Lib\site-packages"),
+            (Join-Path $src "Lib\idlelib"),
+            (Join-Path $src "Lib\ensurepip"),
+            (Join-Path $src "Doc"),
+            (Join-Path $src "include"),
+            (Join-Path $src "libs"),
+            (Join-Path $src "Scripts"),
+            (Join-Path $src "Tools"),
+            "__pycache__"
+          )
+          $roboArgs = @($src, $dst, "/E", "/MT:8", "/NFL", "/NDL", "/NJH", "/NJS", "/NC", "/NS", "/NP", "/XD") + $excludeDirs + @("/XF", "*.pyc", "*.pdb")
+          & robocopy @roboArgs
+          if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
+
+          foreach ($dll in @("vcruntime140.dll", "vcruntime140_1.dll")) {
+            $dstDll = Join-Path $dst $dll
+            $sysDll = Join-Path $env:SystemRoot "System32\$dll"
+            if (-not (Test-Path $dstDll) -and (Test-Path $sysDll)) {
+              Copy-Item -Path $sysDll -Destination $dstDll -Force
+            }
+          }
+
+          $env:TCL_LIBRARY = ""
+          $env:TK_LIBRARY = ""
+          $env:PYTHONHOME = ""
+          $env:PYTHONPATH = ""
+          & (Join-Path $dst "python.exe") -I -c "import sys, tkinter, turtle; print('Win7 CPython + Tkinter + Turtle OK:', sys.version)"
+          if ($LASTEXITCODE -ne 0) { throw "Win7 Tkinter/Turtle check failed!" }
+          exit 0
+
+      - name: Build frontend (vite build)
+        shell: pwsh
+        run: |
+          npm run build
+          if ($LASTEXITCODE -ne 0) { throw "vite build failed ($LASTEXITCODE)" }
+
+      - name: Pack Win7 Electron app directory (win-unpacked)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
+        shell: pwsh
+        run: |
+          npx electron-builder --win dir --x64 --config electron-builder.win7.json --publish never
+          if ($LASTEXITCODE -ne 0) { throw "electron-builder dir failed ($LASTEXITCODE)" }
+
+      - name: Build Win7 Portable (.exe)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
+        shell: pwsh
+        run: |
+          npx electron-builder --win portable --x64 --prepackaged release-win7/win-unpacked --config electron-builder.win7.json --publish never
+          if ($LASTEXITCODE -ne 0) { throw "electron-builder portable failed ($LASTEXITCODE)" }
+
+      - name: Build Win7 Setup Installer (.exe)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
+        shell: pwsh
+        run: |
+          npx electron-builder --win nsis --x64 --prepackaged release-win7/win-unpacked --config electron-builder.win7.json --publish never
+          if ($LASTEXITCODE -ne 0) { throw "electron-builder nsis failed ($LASTEXITCODE)" }
+          Get-ChildItem -Path release-win7 -Filter "*.exe" | Select-Object Name, @{N='SizeMB';E={[Math]::Round($_.Length/1MB,1)}}
+
+      - name: Upload Windows 7 .exe Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Python-EDU-IDE-Windows7-EXE
+          path: release-win7/*.exe
+          if-no-files-found: error
+
+      - name: Publish direct Win7 .exe download to GitHub Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "v1.0.0"
+          $files = Get-ChildItem -Path release-win7 -Filter "*.exe" | ForEach-Object { $_.FullName }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --title "Python EDU IDE v1.0.0 (Windows)" --notes "Windows 10/11 жана Windows 7 (Electron 22.3.27 + Python 3.8.10) версиялары."
+          }

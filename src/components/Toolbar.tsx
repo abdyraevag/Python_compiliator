@@ -5,7 +5,6 @@ import {
   SaveAll,
   Play,
   Square,
-  Trash2,
   Sun,
   Moon,
   PanelBottom,
@@ -22,7 +21,6 @@ interface ToolbarProps {
   onSaveAsFile: () => void;
   onRun: () => void;
   onStop: () => void;
-  onClearConsole: () => void;
   onToggleTheme: () => void;
   onToggleConsole: () => void;
 }
@@ -37,7 +35,6 @@ export function Toolbar({
   onSaveAsFile,
   onRun,
   onStop,
-  onClearConsole,
   onToggleTheme,
   onToggleConsole,
 }: ToolbarProps) {
@@ -123,16 +120,6 @@ export function Toolbar({
           <Square className="w-3.5 h-3.5 fill-current" />
           <span>Токтотуу</span>
         </button>
-
-        <button
-          type="button"
-          onClick={onClearConsole}
-          title="Консолду тазалоо"
-          className={`${btnBase} ${btnGhost}`}
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-          <span>Консолду тазалоо</span>
-        </button>
       </div>
 
       <div className="flex items-center gap-1 shrink-0">
@@ -154,10 +141,10 @@ export function Toolbar({
           type="button"
           onClick={onToggleTheme}
           title={theme === 'dark' ? 'Ачык темага өтүү' : 'Караңгы темага өтүү'}
-          className={`${btnBase} ${btnGhost}`}
+          aria-label={theme === 'dark' ? 'Ачык темага өтүү' : 'Караңгы темага өтүү'}
+          className={`inline-flex items-center justify-center w-7 h-7 rounded transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${btnGhost}`}
         >
-          {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-          <span className="hidden md:inline">{theme === 'dark' ? 'Ачык тема' : 'Караңгы тема'}</span>
+          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
       </div>
     </div>
